@@ -1,4 +1,4 @@
-/* Screensaver Clock v0.0.1-beta.1 */
+/* Screensaver Clock v0.0.1-beta.2 */
 (() => {
   // src/helpers.js
   var DRIFT_SPEEDS = { slow: 4, medium: 10, fast: 24 };
@@ -30,7 +30,9 @@
     night_end: "07:00",
     night_brightness: 35,
     night_color: "#ff6a3d",
-    entities: []
+    entities: [],
+    entities_style: "list"
+    // list | tiles
   };
   function normalizeConfig(config) {
     if (!config || typeof config !== "object") {
@@ -42,6 +44,8 @@
     if (!["all", "hours", "none"].includes(out.ticks)) out.ticks = "all";
     if (!(out.drift_speed in DRIFT_SPEEDS)) out.drift_speed = "slow";
     if (!["off", "times", "sun"].includes(out.night)) out.night = "off";
+    if (!["list", "tiles"].includes(out.entities_style))
+      out.entities_style = "list";
     const scale = Number(out.scale);
     out.scale = Number.isFinite(scale) ? Math.min(200, Math.max(30, scale)) : 100;
     const bright = Number(out.night_brightness);
@@ -192,6 +196,9 @@
       night_brightness: "Brightness at night (%)",
       night_color: "Colour at night",
       entities: "Extra lines under the date",
+      entities_style: "Show them",
+      entities_list: "Below each other (icon, name and value on one line)",
+      entities_tiles: "Side by side (name above, value below)",
       tap_navigate: "On tap, go to",
       tap_navigate_help: "Optional, e.g. the floorplan. Empty: a tap does nothing."
     },
@@ -244,6 +251,9 @@
       night_brightness: "Helderheid 's nachts (%)",
       night_color: "Kleur 's nachts",
       entities: "Extra regels onder de datum",
+      entities_style: "Tonen als",
+      entities_list: "Onder elkaar (icoon, naam en waarde op \xE9\xE9n regel)",
+      entities_tiles: "Naast elkaar (naam erboven, waarde eronder)",
       tap_navigate: "Bij tikken naar",
       tap_navigate_help: "Optioneel, bijv. de plattegrond. Leeg: tikken doet niets."
     }
@@ -805,7 +815,7 @@
   (s3.litElementVersions ??= []).push("4.2.2");
 
   // src/screensaver-clock.js
-  var VERSION = true ? "0.0.1-beta.1" : "dev";
+  var VERSION = true ? "0.0.1-beta.2" : "dev";
   var fireEvent = (node, type, detail) => {
     node.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
   };
@@ -963,12 +973,21 @@
         month: "long",
         timeZone
       }).format(this._now);
+      const tiles = c4.entities_style === "tiles";
       const lines = c4.entities.map((item) => {
         const stateObj = this.hass?.states[item.entity];
         if (!stateObj) return null;
         const value = this.hass.formatEntityState ? this.hass.formatEntityState(stateObj) : stateObj.state;
-        const name = item.name ?? "";
-        const icon = item.icon || stateObj.attributes.icon;
+        const name = item.name ?? (tiles ? stateObj.attributes.friendly_name || "" : "");
+        const icon = item.icon || (tiles ? "" : stateObj.attributes.icon);
+        if (tiles) {
+          return b2`<div class="tile">
+            <div class="tile-name">
+              ${icon ? b2`<ha-icon .icon=${icon}></ha-icon>` : ""}${name}
+            </div>
+            <div class="tile-value">${value}</div>
+          </div>`;
+        }
         return b2`<div class="line">
           ${icon ? b2`<ha-icon .icon=${icon}></ha-icon>` : ""}${name ? b2`<span>${name}</span>` : ""}
           <span>${value}</span>
@@ -977,7 +996,7 @@
       return b2`<div class="digital" style="color:${colors.text}">
       <div class="time">${time}</div>
       ${c4.show_date ? b2`<div class="date">${date}</div>` : ""}
-      ${lines.length ? b2`<div class="lines">${lines}</div>` : ""}
+      ${lines.length ? b2`<div class="lines ${tiles ? "tiles" : ""}">${lines}</div>` : ""}
     </div>`;
     }
     render() {
@@ -1097,6 +1116,34 @@
       display: flex;
       align-items: center;
       gap: calc(1.2 * var(--u));
+    }
+    .lines.tiles {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: calc(5 * var(--u));
+      margin-top: calc(3.5 * var(--u));
+      opacity: 1;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(0.6 * var(--u));
+    }
+    .tile-name {
+      display: flex;
+      align-items: center;
+      gap: calc(0.8 * var(--u));
+      font-size: calc(3.2 * var(--u));
+      opacity: 0.75;
+    }
+    .tile-name ha-icon {
+      --mdc-icon-size: calc(3.4 * var(--u));
+    }
+    .tile-value {
+      font-size: calc(5.2 * var(--u));
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
     .line ha-icon {
       --mdc-icon-size: calc(4 * var(--u));
@@ -1223,6 +1270,13 @@
           flatten: true,
           schema: [
             { name: "entities", selector: { entity: { multiple: true } } },
+            {
+              name: "entities_style",
+              selector: select([
+                ["list", "entities_list"],
+                ["tiles", "entities_tiles"]
+              ])
+            },
             { name: "tap_navigate", selector: { navigation: {} } }
           ]
         }

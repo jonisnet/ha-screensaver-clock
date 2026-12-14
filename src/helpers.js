@@ -27,6 +27,7 @@ export const DEFAULTS = {
   night_brightness: 35,
   night_color: "#ff6a3d",
   entities: [],
+  entities_style: "list", // list | tiles
 };
 
 /** Fills defaults and drops garbage, keeping unknown keys (visibility, grid_options …). */
@@ -40,6 +41,8 @@ export function normalizeConfig(config) {
   if (!["all", "hours", "none"].includes(out.ticks)) out.ticks = "all";
   if (!(out.drift_speed in DRIFT_SPEEDS)) out.drift_speed = "slow";
   if (!["off", "times", "sun"].includes(out.night)) out.night = "off";
+  if (!["list", "tiles"].includes(out.entities_style))
+    out.entities_style = "list";
   const scale = Number(out.scale);
   out.scale = Number.isFinite(scale) ? Math.min(200, Math.max(30, scale)) : 100;
   const bright = Number(out.night_brightness);

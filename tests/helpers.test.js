@@ -47,6 +47,16 @@ describe("normalizeConfig", () => {
   it("rejects a non-object", () => {
     expect(() => normalizeConfig(null)).toThrow();
   });
+
+  it("knows the two ways to show extra lines", () => {
+    expect(normalizeConfig({}).entities_style).toBe("list");
+    expect(normalizeConfig({ entities_style: "tiles" }).entities_style).toBe(
+      "tiles",
+    );
+    expect(normalizeConfig({ entities_style: "grid" }).entities_style).toBe(
+      "list",
+    );
+  });
 });
 
 describe("cleanConfig", () => {

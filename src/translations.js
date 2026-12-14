@@ -53,6 +53,9 @@ export const TRANSLATIONS = {
     night_brightness: "Brightness at night (%)",
     night_color: "Colour at night",
     entities: "Extra lines under the date",
+    entities_style: "Show them",
+    entities_list: "Below each other (icon, name and value on one line)",
+    entities_tiles: "Side by side (name above, value below)",
     tap_navigate: "On tap, go to",
     tap_navigate_help:
       "Optional, e.g. the floorplan. Empty: a tap does nothing.",
@@ -109,6 +112,9 @@ export const TRANSLATIONS = {
     night_brightness: "Helderheid 's nachts (%)",
     night_color: "Kleur 's nachts",
     entities: "Extra regels onder de datum",
+    entities_style: "Tonen als",
+    entities_list: "Onder elkaar (icoon, naam en waarde op één regel)",
+    entities_tiles: "Naast elkaar (naam erboven, waarde eronder)",
     tap_navigate: "Bij tikken naar",
     tap_navigate_help:
       "Optioneel, bijv. de plattegrond. Leeg: tikken doet niets.",

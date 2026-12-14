@@ -201,15 +201,28 @@ class ScreensaverClock extends LitElement {
       month: "long",
       timeZone,
     }).format(this._now);
+    const tiles = c.entities_style === "tiles";
     const lines = c.entities
       .map((item) => {
         const stateObj = this.hass?.states[item.entity];
         if (!stateObj) return null;
-        const value = this.hass.formatEntityState ? this.hass.formatEntityState(stateObj) : stateObj.state;
-        const name = item.name ?? "";
-        const icon = item.icon || stateObj.attributes.icon;
+        const value = this.hass.formatEntityState
+          ? this.hass.formatEntityState(stateObj)
+          : stateObj.state;
+        const name = item.name ?? (tiles ? stateObj.attributes.friendly_name || "" : "");
+        const icon = item.icon || (tiles ? "" : stateObj.attributes.icon);
+        if (tiles) {
+          return html`<div class="tile">
+            <div class="tile-name">
+              ${icon ? html`<ha-icon .icon=${icon}></ha-icon>` : ""}${name}
+            </div>
+            <div class="tile-value">${value}</div>
+          </div>`;
+        }
         return html`<div class="line">
-          ${icon ? html`<ha-icon .icon=${icon}></ha-icon>` : ""}${name ? html`<span>${name}</span>` : ""}
+          ${icon ? html`<ha-icon .icon=${icon}></ha-icon>` : ""}${name
+            ? html`<span>${name}</span>`
+            : ""}
           <span>${value}</span>
         </div>`;
       })
@@ -217,7 +230,7 @@ class ScreensaverClock extends LitElement {
     return html`<div class="digital" style="color:${colors.text}">
       <div class="time">${time}</div>
       ${c.show_date ? html`<div class="date">${date}</div>` : ""}
-      ${lines.length ? html`<div class="lines">${lines}</div>` : ""}
+      ${lines.length ? html`<div class="lines ${tiles ? "tiles" : ""}">${lines}</div>` : ""}
     </div>`;
   }
 
@@ -341,6 +354,34 @@ class ScreensaverClock extends LitElement {
       display: flex;
       align-items: center;
       gap: calc(1.2 * var(--u));
+    }
+    .lines.tiles {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: calc(5 * var(--u));
+      margin-top: calc(3.5 * var(--u));
+      opacity: 1;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(0.6 * var(--u));
+    }
+    .tile-name {
+      display: flex;
+      align-items: center;
+      gap: calc(0.8 * var(--u));
+      font-size: calc(3.2 * var(--u));
+      opacity: 0.75;
+    }
+    .tile-name ha-icon {
+      --mdc-icon-size: calc(3.4 * var(--u));
+    }
+    .tile-value {
+      font-size: calc(5.2 * var(--u));
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
     .line ha-icon {
       --mdc-icon-size: calc(4 * var(--u));
@@ -476,6 +517,13 @@ class ScreensaverClockEditor extends LitElement {
         flatten: true,
         schema: [
           { name: "entities", selector: { entity: { multiple: true } } },
+          {
+            name: "entities_style",
+            selector: select([
+              ["list", "entities_list"],
+              ["tiles", "entities_tiles"],
+            ]),
+          },
           { name: "tap_navigate", selector: { navigation: {} } },
         ],
       },

@@ -18,7 +18,8 @@ entirely in the visual editor.
 - **Night look.** Between two times or while the sun is down: dimmer and in one warm colour.
 - **Fills the screen.** Black over the whole dashboard, no header or sidebar. In edit mode and in
   the card editor it stays a normal card, so you can still edit the dashboard.
-- **Extra lines.** Show sensor states, such as the outdoor temperature, under the date.
+- **Extra lines.** Show sensor states, such as the outdoor temperature, under the date: as a
+  list, or as tiles side by side with the name above the value.
 - **Tap to leave.** Optionally go to another dashboard (the floorplan, say) on a tap.
 - Analog, digital or both; side by side or stacked; 12- or 24-hour; your own colours.
 
@@ -77,6 +78,7 @@ tap_navigate: /dashboard-floorplan/0
 | `night_brightness` | `35`      | Brightness at night in percent.                                                          |
 | `night_color`      | `#ff6a3d` | One colour for everything at night.                                                      |
 | `entities`         | `[]`      | Entities shown under the date; ids, or `{entity, name, icon}`.                           |
+| `entities_style`   | `list`    | `list` (below each other) or `tiles` (side by side, name above, value below).            |
 | `tap_navigate`     |           | Path to go to on a tap.                                                                  |
 
 The clock follows the time zone set in your Home Assistant profile.
