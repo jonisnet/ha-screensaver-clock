@@ -9,7 +9,6 @@
 [![Sponsor](https://img.shields.io/badge/sponsor-ea4aaa?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/jonisnet)
 [![Buy Me A Coffee](https://img.shields.io/badge/buy_me_a_coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/jonisnet)
 
-A Home Assistant card with a header that folds a set of cards open and closed — set up entirely
 An analog and digital clock for Home Assistant dashboards and wall tablets, made to be left on
 screen for hours: it drifts slowly over the screen so no pixel shows the same thing for long,
 switches to a dim night look, and can fill the whole screen without kiosk-mode or card-mod. Set up
