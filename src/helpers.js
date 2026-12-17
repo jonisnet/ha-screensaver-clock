@@ -171,3 +171,25 @@ export function timeParts(date, timeZone) {
 export function stubConfig() {
   return { type: "custom:screensaver-clock", fullscreen: false };
 }
+
+/**
+ * How much to shrink the clock so it fits the stage.
+ * `current` is the factor the clock was measured at; `clock`/`stage` are {width, height} in pixels.
+ * Returns a factor between 0.2 and 1; the clock then takes at most `room` of each side,
+ * leaving space to drift. Small changes are ignored so the size never wobbles.
+ */
+export function fitFactor(current, clock, stage, room = 0.9) {
+  if (!clock.width || !clock.height || !stage.width || !stage.height)
+    return current;
+  const natural = {
+    width: clock.width / current,
+    height: clock.height / current,
+  };
+  const wanted = Math.min(
+    1,
+    (stage.width * room) / natural.width,
+    (stage.height * room) / natural.height,
+  );
+  const next = Math.max(0.2, Math.floor(wanted * 100) / 100);
+  return Math.abs(next - current) < 0.02 ? current : next;
+}

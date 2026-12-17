@@ -2,6 +2,7 @@ import {
   DRIFT_SPEEDS,
   cleanConfig,
   driftStep,
+  fitFactor,
   handAngles,
   initialVelocity,
   isNight,
@@ -31,6 +32,7 @@ class ScreensaverClock extends LitElement {
     preview: { type: Boolean },
     _now: { state: true },
     _wide: { state: true },
+    _fit: { state: true },
   };
 
   static getConfigElement() {
@@ -45,6 +47,7 @@ class ScreensaverClock extends LitElement {
     super();
     this._now = new Date();
     this._wide = true;
+    this._fit = 1;
     this._pos = null;
     this._vel = null;
   }
@@ -91,9 +94,25 @@ class ScreensaverClock extends LitElement {
     const stage = this.shadowRoot?.querySelector(".stage");
     if (!stage) return;
     this._wide = stage.clientWidth >= stage.clientHeight * 1.15;
+    // A new screen size can make the clock fit (or not) again.
+    this.requestUpdate();
+  }
+
+  /** Shrink the clock when the chosen size would not fit (wide time with seconds, small screen). */
+  _autoFit() {
+    const stage = this.shadowRoot?.querySelector(".stage");
+    const clock = this.shadowRoot?.querySelector(".clock");
+    if (!stage || !clock) return;
+    const next = fitFactor(
+      this._fit,
+      { width: clock.offsetWidth, height: clock.offsetHeight },
+      { width: stage.clientWidth, height: stage.clientHeight },
+    );
+    if (next !== this._fit) this._fit = next;
   }
 
   updated() {
+    this._autoFit();
     if (!this._resize?._observing) {
       const stage = this.shadowRoot?.querySelector(".stage");
       if (stage && this._resize) {
@@ -259,7 +278,7 @@ class ScreensaverClock extends LitElement {
     const full = this._fullscreen;
     return html`<div
       class="stage ${full ? "full" : ""} ${row ? "row" : "column"} ${c.drift ? "drifting" : ""}"
-      style="background:${c.background};--sc-scale:${c.scale / 100};"
+      style="background:${c.background};--sc-scale:${(c.scale / 100) * this._fit};"
       @click=${this._tap}
     >
       <div class="clock" style="opacity:${night ? c.night_brightness / 100 : 1}">

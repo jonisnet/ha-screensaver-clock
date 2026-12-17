@@ -63,7 +63,7 @@ tap_navigate: /dashboard-floorplan/0
 | `show`             | `both`    | `both`, `analog` or `digital`.                                                           |
 | `layout`           | `auto`    | `auto` (side by side on a wide screen), `row` or `column`.                               |
 | `fullscreen`       | `true`    | Cover the whole dashboard in `background`.                                               |
-| `scale`            | `100`     | Size in percent (30–200).                                                                |
+| `scale`            | `100`     | Size in percent (30–200). Shrinks by itself when the clock would not fit the screen.     |
 | `show_date`        | `true`    | Date under the digital time.                                                             |
 | `show_seconds`     | `false`   | Seconds in the digital time.                                                             |
 | `second_hand`      | `true`    | Second hand on the analog clock.                                                         |

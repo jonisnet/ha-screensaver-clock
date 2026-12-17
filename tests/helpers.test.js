@@ -4,6 +4,7 @@ import {
   DEFAULTS,
   cleanConfig,
   driftStep,
+  fitFactor,
   handAngles,
   initialVelocity,
   inWindow,
@@ -175,5 +176,30 @@ describe("timeParts", () => {
       s: 56,
     });
     expect(timeParts(date, "UTC")).toEqual({ h: 12, m: 34, s: 56 });
+  });
+});
+
+describe("fitFactor", () => {
+  const stage = { width: 1334, height: 800 };
+  it("keeps full size when the clock fits", () => {
+    expect(fitFactor(1, { width: 1000, height: 500 }, stage)).toBe(1);
+  });
+  it("shrinks a clock that is too wide", () => {
+    // 118 units wide at 1.5 × 8 px = 1416 px: wider than the screen.
+    const f = fitFactor(1, { width: 1416, height: 624 }, stage);
+    expect(f).toBeLessThan(1);
+    expect(1416 * f).toBeLessThanOrEqual(stage.width * 0.9);
+  });
+  it("measures from the size at the current factor", () => {
+    expect(fitFactor(0.5, { width: 400, height: 200 }, stage)).toBe(1);
+  });
+  it("ignores tiny changes so the size does not wobble", () => {
+    expect(fitFactor(0.84, { width: 1186, height: 500 }, stage)).toBe(0.84);
+  });
+  it("keeps the current factor when nothing is measured yet", () => {
+    expect(fitFactor(0.7, { width: 0, height: 0 }, stage)).toBe(0.7);
+  });
+  it("never goes below 0.2", () => {
+    expect(fitFactor(1, { width: 20000, height: 100 }, stage)).toBe(0.2);
   });
 });

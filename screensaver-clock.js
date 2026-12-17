@@ -1,4 +1,4 @@
-/* Screensaver Clock v0.0.1-beta.2 */
+/* Screensaver Clock v0.0.1-beta.3 */
 (() => {
   // src/helpers.js
   var DRIFT_SPEEDS = { slow: 4, medium: 10, fast: 24 };
@@ -143,6 +143,21 @@
   }
   function stubConfig() {
     return { type: "custom:screensaver-clock", fullscreen: false };
+  }
+  function fitFactor(current, clock, stage, room = 0.9) {
+    if (!clock.width || !clock.height || !stage.width || !stage.height)
+      return current;
+    const natural = {
+      width: clock.width / current,
+      height: clock.height / current
+    };
+    const wanted = Math.min(
+      1,
+      stage.width * room / natural.width,
+      stage.height * room / natural.height
+    );
+    const next = Math.max(0.2, Math.floor(wanted * 100) / 100);
+    return Math.abs(next - current) < 0.02 ? current : next;
   }
 
   // src/translations.js
@@ -815,7 +830,7 @@
   (s3.litElementVersions ??= []).push("4.2.2");
 
   // src/screensaver-clock.js
-  var VERSION = true ? "0.0.1-beta.2" : "dev";
+  var VERSION = true ? "0.0.1-beta.3" : "dev";
   var fireEvent = (node, type, detail) => {
     node.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
   };
@@ -824,7 +839,8 @@
       hass: { attribute: false },
       preview: { type: Boolean },
       _now: { state: true },
-      _wide: { state: true }
+      _wide: { state: true },
+      _fit: { state: true }
     };
     static getConfigElement() {
       return document.createElement("screensaver-clock-editor");
@@ -836,6 +852,7 @@
       super();
       this._now = /* @__PURE__ */ new Date();
       this._wide = true;
+      this._fit = 1;
       this._pos = null;
       this._vel = null;
     }
@@ -874,8 +891,22 @@
       const stage = this.shadowRoot?.querySelector(".stage");
       if (!stage) return;
       this._wide = stage.clientWidth >= stage.clientHeight * 1.15;
+      this.requestUpdate();
+    }
+    /** Shrink the clock when the chosen size would not fit (wide time with seconds, small screen). */
+    _autoFit() {
+      const stage = this.shadowRoot?.querySelector(".stage");
+      const clock = this.shadowRoot?.querySelector(".clock");
+      if (!stage || !clock) return;
+      const next = fitFactor(
+        this._fit,
+        { width: clock.offsetWidth, height: clock.offsetHeight },
+        { width: stage.clientWidth, height: stage.clientHeight }
+      );
+      if (next !== this._fit) this._fit = next;
     }
     updated() {
+      this._autoFit();
       if (!this._resize?._observing) {
         const stage = this.shadowRoot?.querySelector(".stage");
         if (stage && this._resize) {
@@ -1022,7 +1053,7 @@
       const full = this._fullscreen;
       return b2`<div
       class="stage ${full ? "full" : ""} ${row ? "row" : "column"} ${c4.drift ? "drifting" : ""}"
-      style="background:${c4.background};--sc-scale:${c4.scale / 100};"
+      style="background:${c4.background};--sc-scale:${c4.scale / 100 * this._fit};"
       @click=${this._tap}
     >
       <div class="clock" style="opacity:${night ? c4.night_brightness / 100 : 1}">
